@@ -1,0 +1,166 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* mock HMEQ-shaped training table */
+5          data work.hmeq;
+6            array jobs[3] $ _temporary_ ('Office' 'Other' 'ProfExe');
+7            do i=1 to 90;
+8              BAD=(mod(i,5)=0); LOAN=1000+i*120; MORTDUE=20000+i*300; VALUE=40000+i*500;
+9              YOJ=mod(i,17); CLAGE=50+mod(i*7,200); CLNO=5+mod(i,25); DEBTINC=20+mod(i*3,25);
+10             DELINQ=mod(i,4); DEROG=mod(i,3); NINQ=mod(i,5);
+11             JOB=jobs[mod(i,3)+1]; REASON=ifc(mod(i,2),'HomeImp','DebtCon');
+12             _PartInd_=mod(i,3)+1; if _PartInd_=1 then _PartInd_=1; else if _PartInd_=2 then _PartInd_=0; else _PartInd_=2;
+13             output;
+14           end;
+15           drop i;
+16         run;
+NOTE: DATA WORK.HMEQ
+
+
+NOTE: The data set WORK.HMEQ has 90 observations and 14 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+17
+18         *------------------------------------------------------------*;
+19         * Macro Variables for input, output data and files;
+20           %let dm_datalib       = work;                 /* Libref associated with the CAS training table */
+21           %let dm_output_lib    = &dm_datalib;     /* Libref associated with the output CAS tables */
+22           %let dm_data_caslib   =;                 /* CASLIB associated with the training table */
+23           %let dm_output_caslib = &dm_data_caslib; /* CASLIB associated with the output tables */
+24           %let dm_memName= hmeq;    /* Training Table name */
+25           %let dm_memnameNlit = %sysfunc(nliteral(&dm_memname));
+26           %let dm_lib     = WORK;
+27           %let dm_folder  = %sysfunc(pathname(work));
+28         *------------------------------------------------------------*;
+29         *------------------------------------------------------------*;
+30           * Training for tree;
+31         *------------------------------------------------------------*;
+32         *------------------------------------------------------------*;
+33           * Initializing Variable Macros;
+34         *------------------------------------------------------------*;
+35         %macro dm_assessforbias;
+36         'JOB'n
+37         %mend dm_assessforbias;
+38         %global dm_num_assessforbias;
+39         %let dm_num_assessforbias = 1 ;
+40         %macro dm_unary_input;
+41         %mend dm_unary_input;
+42         %global dm_num_unary_input;
+43         %let dm_num_unary_input = 0;
+44         %macro dm_interval_input;
+45         'CLAGE'n 'CLNO'n 'DEBTINC'n 'LOAN'n 'MORTDUE'n 'VALUE'n 'YOJ'n
+46         %mend dm_interval_input;
+47         %global dm_num_interval_input;
+48         %let dm_num_interval_input = 7 ;
+49         %macro dm_binary_input;
+50         'REASON'n
+51         %mend dm_binary_input;
+52         %global dm_num_binary_input;
+53         %let dm_num_binary_input = 1 ;
+54         %macro dm_nominal_input;
+55         'DELINQ'n 'DEROG'n 'JOB'n 'NINQ'n
+56         %mend dm_nominal_input;
+57         %global dm_num_nominal_input;
+58         %let dm_num_nominal_input = 4 ;
+59         %macro dm_ordinal_input;
+60         %mend dm_ordinal_input;
+61         %global dm_num_ordinal_input;
+62         %let dm_num_ordinal_input = 0;
+63         %macro dm_class_input;
+64         'DELINQ'n 'DEROG'n 'JOB'n 'NINQ'n 'REASON'n
+65         %mend dm_class_input;
+66         %global dm_num_class_input;
+67         %let dm_num_class_input = 5 ;
+68         %macro dm_segment;
+69         %mend dm_segment;
+70         %global dm_num_segment;
+71         %let dm_num_segment = 0;
+72         %macro dm_id;
+73         %mend dm_id;
+74         %global dm_num_id;
+75         %let dm_num_id = 0;
+76         %macro dm_text;
+77         %mend dm_text;
+78         %global dm_num_text;
+79         %let dm_num_text = 0;
+80         %macro dm_strat_vars;
+81         'BAD'n
+82         %mend dm_strat_vars;
+83         %global dm_num_strat_vars;
+84         %let dm_num_strat_vars = 1 ;
+85         *------------------------------------------------------------*;
+86           * Initializing Macro Variables *;
+87         *------------------------------------------------------------*;
+88           %let dm_data_outfit = &dm_lib..outfit;
+89           %let dm_file_scorecode = &dm_folder/scorecode.sas;
+90           %let dm_caslibOption =;
+91           data _null_;
+92              if index(symget('dm_data_caslib'), '(') or index(symget('dm_data_caslib'), ')' ) or (symget('dm_data_caslib')=' ') then do;
+93                 call symput('dm_caslibOption', ' ');
+94              end;
+95              else do;
+96                 call symput('dm_caslibOption', 'caslib="'!!ktrim(symget('dm_data_caslib'))!!'"');
+97              end;
+98           run;
+NOTE: DATA _null_
+
+
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+99
+100
+101        *------------------------------------------------------------*;
+102          * Component Code;
+103        *------------------------------------------------------------*;
+104        proc treesplit data=&dm_datalib..&dm_memnameNlit(&dm_caslibOption)
+105             maxdepth=10 numbin=50 minleafsize=5
+106             maxbranch=2 assignmissing=USEINSEARCH binmethod=QUANTILE nomsearch(maxcategories=128)
+107             minuseinsearch=1
+108             pruningtable
+109             outmodel=&dm_output_lib.._ZS0TTJ0T687KBBFU2XLFC5KO_model treeplot printtarget;
+110          grow IGR
+111          ;
+112          target 'BAD'n / level=nominal;
+113          input %dm_interval_input / level=interval;
+114          input %dm_binary_input %dm_nominal_input %dm_ordinal_input %dm_unary_input / level=nominal;
+115          partition rolevar='_PartInd_'n (TRAIN='1' VALIDATE='0' TEST='2');
+116          prune costcomplexity;
+117          savestate rstore=&dm_output_lib.._ZS0TTJ0T687KBBFU2XLFC5KO_ast;
+118          ods output
+119             CostComplexity = &dm_lib..pruning
+120             VariableImportance = &dm_lib..varimportance(drop=std) TreePlotTable = &dm_lib..treeplot TreePerformance = &dm_lib..TreePerf
+121             PredProbName = &dm_lib..PredProbName
+122             PredIntoName = &dm_lib..PredIntoName
+123          ;
+124          ods exclude treeplottable OutputCasTables;
+125        run;
+NOTE: ODS OUTPUT: COSTCOMPLEXITY -> WORK.PRUNING
+NOTE: ODS OUTPUT: VARIABLEIMPORTANCE -> WORK.VARIMPORTANCE
+NOTE: ODS OUTPUT: TREEPLOTTABLE -> WORK.TREEPLOT
+NOTE: ODS OUTPUT: TREEPERFORMANCE -> WORK.TREEPERF
+NOTE: ODS OUTPUT: PREDPROBNAME -> WORK.PREDPROBNAME
+NOTE: ODS OUTPUT: PREDINTONAME -> WORK.PREDINTONAME
+NOTE: ODS OUTPUT: COSTCOMPLEXITY -> WORK.PRUNING
+NOTE: ODS OUTPUT: VARIABLEIMPORTANCE -> WORK.VARIMPORTANCE
+NOTE: ODS OUTPUT: TREEPLOTTABLE -> WORK.TREEPLOT
+NOTE: ODS OUTPUT: TREEPERFORMANCE -> WORK.TREEPERF
+NOTE: ODS OUTPUT: PREDPROBNAME -> WORK.PREDPROBNAME
+NOTE: ODS OUTPUT: PREDINTONAME -> WORK.PREDINTONAME
+NOTE: PROC TREESPLIT data=WORK.HMEQ
+
+NOTE: PROC TREESPLIT: the model store WORK._ZS0TTJ0T687KBBFU2XLFC5KO_MODEL was written.
+NOTE: PROC TREESPLIT: the model store WORK._ZS0TTJ0T687KBBFU2XLFC5KO_AST was written.
+
+NOTE: There were 90 observations read from the data set WORK.HMEQ.
+NOTE: The data set WORK._ZS0TTJ0T687KBBFU2XLFC5KO_MODEL has 3 observations and 14 variables.
+NOTE: PROC TREESPLIT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+WARNING: The variable std in the DROP, KEEP, or RENAME list has never been referenced.
+WARNING: Output 'TreePlotTable' was not created.  Make sure that the output object name, label, or path is spelled correctly.  Also, verify that the appropriate procedure options are used to produce the requested output object.  For example, verify that the NOPRINT option is not used.
+NOTE: ODS plot written: ./ods_output/treesplit_wholetree.svg
+NOTE: ODS plot written: ./ods_output/treesplit_zoomedtree.svg
+NOTE: ODS plot written: ./ods_output/treesplit_pruning.svg

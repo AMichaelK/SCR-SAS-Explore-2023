@@ -1,0 +1,19 @@
+{
+  "_captured_at": "2026-11-30T05:05:00Z",
+  "_captured_run_id": "r_c087792bcb82475195d0f277e5a3b597",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: PROC GRADBOOST data=WORK.HMEQ",
+    "NOTE: PROC GRADBOOST stopped training early after 326 trees and kept 322 trees.",
+    "NOTE: PROC GRADBOOST: the model store WORK._EH2UOJ4CUQFHZTDBN8GC66TR4_AST was written."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

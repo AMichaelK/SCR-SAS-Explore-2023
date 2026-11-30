@@ -1,0 +1,57 @@
+                                                   The Jenner System               05:02 Monday, November 30, 2026     1
+
+
+                                                The TREESPLIT Procedure
+
+Model Information
+
+  Split Criterion                 Information Gain Ratio
+  Pruning Method                  Cost Complexity
+  Max Branches per Node                      2
+  Max Tree Depth                            10
+  Tree Depth Before Pruning                  1
+  Tree Depth After Pruning                   1
+  Number of Leaves Before Pruning            2
+  Number of Leaves After Pruning             2
+
+Number of Observations
+
+                                        Total     Training   Validation      Testing
+  Number of Observations Read              90                                       
+  Number of Observations Used              90           30           30           30
+
+Cost Complexity
+
+                                     Training        Validation
+  Cost-Complexity    Number Misclassification Misclassification
+        Parameter of Leaves              Rate              Rate
+         0.000000         2            0.0000            0.0000
+         0.200000         1            0.2000            0.2000
+
+Fit Statistics for Selected Tree
+
+                Number Misclassification
+             of Leaves              Rate
+  Training           2            0.0000
+  Validation         2            0.0000
+  Testing            2            0.0000
+
+Variable Importance
+
+             Training Validation   Relative
+  Variable Importance Importance Importance Count
+  NINQ         9.6000     9.6000     1.0000     1
+
+Predicted Into Name
+
+  Variable
+  Name
+  I_BAD
+
+Predicted Probability Names
+
+        Variable
+  Level Name
+  0     P_BAD0
+  1     P_BAD1
+

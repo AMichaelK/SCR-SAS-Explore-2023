@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_gradboost_home_loan",
+  "source_file": "SAS/Home_Loan_Default_d34ed14b-3f12-49c8-974a-94ea19122bd2/Version 1/Gradient_Boosting__1___AutoML_/traincode.sas",
+  "source_blob_sha": "cffa9713a01b2a52fdacfd7284750d334dd1d772",
+  "source_commit": "d2952f5a93843700b61f7106d744ba07e73db25a",
+  "notes": "Viya-generated traincode.sas run unchanged except dm_datalib/dm_memName set to work/hmeq; autoexec builds a mock 90-row HMEQ-shaped table"
+}
