@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_treesplit_home_loan",
+  "source_file": "SAS/Decision_Tree__Basic_Template_/traincode.sas",
+  "source_blob_sha": "0df131b9b92092e12fde2a0698cfa95e34205c56",
+  "source_commit": "d2952f5a93843700b61f7106d744ba07e73db25a",
+  "notes": "Viya-generated traincode.sas run unchanged except dm_datalib/dm_memName set to work/hmeq; autoexec builds a mock 90-row HMEQ-shaped table"
+}
